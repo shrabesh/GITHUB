@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="PocketLedger is an offline-first mobile app to store, filter, and calculate daily income and expense records with a built-in calculator and clear category insights." />
+  <meta name="theme-color" content="#1E3A34" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PocketLedger" />
+  <title>PocketLedger — Income &amp; Expense Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-backdrop">
+    <div class="app-shell" id="app-shell">
+      <!-- Top App Bar -->
+      <header class="app-header">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="3"></rect>
+              <path d="M3 10h18"></path>
+              <path d="M7 15h3"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="app-title" id="header-title">PocketLedger</h1>
+            <p class="app-subtitle" id="header-subtitle">Personal cashflow</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="btn-quick-calc" aria-label="Open quick calculator" title="Calculator">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2.5"></rect>
+              <line x1="8" y1="6" x2="16" y2="6"></line>
+              <circle cx="8.5" cy="11.5" r="0.7" fill="currentColor"></circle>
+              <circle cx="12" cy="11.5" r="0.7" fill="currentColor"></circle>
+              <circle cx="15.5" cy="11.5" r="0.7" fill="currentColor"></circle>
+              <circle cx="8.5" cy="15.5" r="0.7" fill="currentColor"></circle>
+              <circle cx="12" cy="15.5" r="0.7" fill="currentColor"></circle>
+              <line x1="15.5" y1="14.5" x2="15.5" y2="17.5"></line>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-theme-toggle" aria-label="Toggle color theme" title="Toggle theme">
+            <svg id="theme-icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="theme-icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Month Navigator (shared across Overview, Records, Stats) -->
+      <div class="month-bar" id="month-bar">
+        <button type="button" class="month-nav-btn" id="btn-prev-month" aria-label="Previous month">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button type="button" class="month-label-btn" id="btn-current-month" title="Jump to current month">
+          <span id="month-label">December 2026</span>
+          <span class="month-pill" id="month-today-badge" hidden>Today</span>
+        </button>
+        <button type="button" class="month-nav-btn" id="btn-next-month" aria-label="Next month">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Main Content -->
+      <main class="app-main" id="app-main">
+        <!-- VIEW 1: OVERVIEW -->
+        <section class="view active" id="view-overview" aria-label="Overview">
+          <div class="hero-card" id="hero-balance-card">
+            <div class="hero-top-row">
+              <span class="hero-label">Net Balance (This Month)</span>
+              <span class="hero-badge" id="savings-rate-badge">0% saved</span>
+            </div>
+            <div class="hero-amount tabular" id="overview-net-balance">Rs. 0.00</div>
+            <div class="hero-alltime">
+              All-time balance: <span class="tabular" id="overview-alltime-balance">Rs. 0.00</span>
+            </div>
+            <div class="hero-split">
+              <button type="button" class="split-stat" id="btn-filter-income-shortcut">
+                <span class="split-icon income" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+                </span>
+                <span class="split-meta">
+                  <span class="split-label">Income</span>
+                  <span class="split-value tabular" id="overview-income">Rs. 0</span>
+                </span>
+              </button>
+              <button type="button" class="split-stat" id="btn-filter-expense-shortcut">
+                <span class="split-icon expense" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+                </span>
+                <span class="split-meta">
+                  <span class="split-label">Expenses</span>
+                  <span class="split-value tabular" id="overview-expense">Rs. 0</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Monthly Budget Progress -->
+          <div class="card budget-card" id="budget-card">
+            <div class="card-row">
+              <div>
+                <h2 class="card-title">Monthly Budget</h2>
+                <p class="card-caption" id="budget-caption">No budget set yet</p>
+              </div>
+              <button type="button" class="text-btn" id="btn-edit-budget">Set</button>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="budget-progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="budget-footer tabular">
+              <span id="budget-spent-label">Spent Rs. 0</span>
+              <span id="budget-remaining-label">Target —</span>
+            </div>
+          </div>
+
+          <!-- 6-Month Cashflow Mini Chart -->
+          <div class="card">
+            <div class="card-row">
+              <h2 class="card-title">6-Month Flow</h2>
+              <div class="legend-inline">
+                <span class="legend-dot income"></span><span>In</span>
+                <span class="legend-dot expense"></span><span>Out</span>
+              </div>
+            </div>
+            <div class="trend-chart" id="overview-trend-chart" role="img" aria-label="Six month income and expense bar chart"></div>
+          </div>
+
+          <!-- Recent Records -->
+          <div class="section-header">
+            <h2 class="section-title">Recent Records</h2>
+            <button type="button" class="text-btn" id="btn-see-all-records">See all</button>
+          </div>
+          <div class="records-list" id="overview-recent-list"></div>
+        </section>
+
+        <!-- VIEW 2: RECORDS -->
+        <section class="view" id="view-records" aria-label="Records">
+          <div class="search-row">
+            <div class="search-field">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="records-search" placeholder="Search title, category, note..." aria-label="Search records" />
+              <button type="button" class="search-clear" id="btn-clear-search" aria-label="Clear search" hidden>&times;</button>
+            </div>
+            <select id="records-sort" class="compact-select" aria-label="Sort records">
+              <option value="date-desc">Newest</option>
+              <option value="date-asc">Oldest</option>
+              <option value="amount-desc">Highest</option>
+              <option value="amount-asc">Lowest</option>
+            </select>
+          </div>
+
+          <div class="filter-strip" role="tablist" aria-label="Filter by type">
+            <button type="button" class="chip active" data-filter-type="all" role="tab" aria-selected="true">All</button>
+            <button type="button" class="chip" data-filter-type="income" role="tab" aria-selected="false">Income</button>
+            <button type="button" class="chip" data-filter-type="expense" role="tab" aria-selected="false">Expense</button>
+            <select id="records-category-filter" class="chip-select" aria-label="Filter by category">
+              <option value="all">All categories</option>
+            </select>
+          </div>
+
+          <!-- Dynamic Filtered Summary Bar -->
+          <div class="calc-summary-bar" id="records-summary-bar">
+            <div class="calc-cell">
+              <span class="calc-label">In</span>
+              <span class="calc-value income tabular" id="filtered-income">Rs. 0</span>
+            </div>
+            <div class="calc-divider" aria-hidden="true"></div>
+            <div class="calc-cell">
+              <span class="calc-label">Out</span>
+              <span class="calc-value expense tabular" id="filtered-expense">Rs. 0</span>
+            </div>
+            <div class="calc-divider" aria-hidden="true"></div>
+            <div class="calc-cell">
+              <span class="calc-label">Net (<span id="filtered-count">0</span>)</span>
+              <span class="calc-value tabular" id="filtered-net">Rs. 0</span>
+            </div>
+          </div>
+
+          <div class="records-grouped" id="records-list"></div>
+        </section>
+
+        <!-- VIEW 3: STATS -->
+        <section class="view" id="view-stats" aria-label="Statistics">
+          <div class="segmented-control" role="tablist" aria-label="Stats type">
+            <button type="button" class="seg-btn active" data-stats-type="expense" role="tab" aria-selected="true">Expenses</button>
+            <button type="button" class="seg-btn" data-stats-type="income" role="tab" aria-selected="false">Income</button>
+          </div>
+
+          <div class="card donut-card">
+            <div class="donut-wrap" id="stats-donut-wrap"></div>
+            <div class="stats-kpi-grid">
+              <div class="kpi-tile">
+                <span class="kpi-label">Daily avg</span>
+                <span class="kpi-val tabular" id="stats-daily-avg">Rs. 0</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-label">Records</span>
+                <span class="kpi-val tabular" id="stats-record-count">0</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-label">Largest</span>
+                <span class="kpi-val tabular" id="stats-largest">Rs. 0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-row">
+              <h2 class="card-title">Category Breakdown</h2>
+              <span class="card-caption tabular" id="stats-total-label">Rs. 0</span>
+            </div>
+            <div class="breakdown-list" id="stats-breakdown-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-row">
+              <h2 class="card-title">Payment Methods</h2>
+            </div>
+            <div class="breakdown-list" id="stats-payment-list"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: SETTINGS -->
+        <section class="view" id="view-settings" aria-label="Settings">
+          <div class="card settings-group">
+            <h2 class="card-title settings-group-title">Preferences</h2>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">Currency</span>
+                <span class="setting-desc">Display symbol for all totals</span>
+              </div>
+              <select id="setting-currency" class="compact-select" aria-label="Select currency">
+                <option value="NPR">NPR (Rs.)</option>
+                <option value="USD">USD ($)</option>
+                <option value="INR">INR (₹)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="JPY">JPY (¥)</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">Monthly Expense Budget</span>
+                <span class="setting-desc">Tracks progress on Overview</span>
+              </div>
+              <button type="button" class="outline-btn" id="btn-setting-budget">Rs. 50,000</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">Appearance</span>
+                <span class="setting-desc">Choose light or dark theme</span>
+              </div>
+              <select id="setting-theme" class="compact-select" aria-label="Select appearance theme">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="system">System</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card settings-group">
+            <div class="card-row">
+              <h2 class="card-title">Custom Categories</h2>
+              <button type="button" class="text-btn" id="btn-add-category">+ Add</button>
+            </div>
+            <div class="custom-cat-list" id="custom-category-list"></div>
+          </div>
+
+          <div class="card settings-group">
+            <h2 class="card-title settings-group-title">Backup &amp; Export</h2>
+            <p class="card-caption" style="margin-bottom: 12px;">All records stay stored locally on your device. Export anytime for spreadsheets or backups.</p>
+            <div class="action-grid">
+              <button type="button" class="outline-btn full" id="btn-export-csv">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Export CSV
+              </button>
+              <button type="button" class="outline-btn full" id="btn-export-json">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                Backup JSON
+              </button>
+              <button type="button" class="outline-btn full" id="btn-import-json">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                Restore JSON
+              </button>
+              <button type="button" class="outline-btn full" id="btn-load-sample">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+                Sample Data
+              </button>
+            </div>
+            <input type="file" id="import-file-input" accept="application/json,.json" hidden />
+          </div>
+
+          <div class="card settings-group danger-zone">
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">Clear All Records</span>
+                <span class="setting-desc" id="storage-count-label">0 records saved locally</span>
+              </div>
+              <button type="button" class="danger-btn" id="btn-clear-all">Clear</button>
+            </div>
+          </div>
+
+          <p class="app-footer-note">PocketLedger works completely offline. Add it to your phone’s home screen from your browser menu to use it like a native app.</p>
+        </section>
+      </main>
+
+      <!-- Bottom Tab Navigation -->
+      <nav class="bottom-nav" aria-label="Main navigation">
+        <button type="button" class="nav-btn active" data-view="overview" id="nav-overview">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"></path></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="records" id="nav-records">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+          <span>Records</span>
+        </button>
+        <button type="button" class="fab-add" id="btn-open-add" aria-label="Add new income or expense record">
+          <svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <button type="button" class="nav-btn" data-view="stats" id="nav-stats">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+          <span>Stats</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="settings" id="nav-settings">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Add / Edit Record Bottom Sheet -->
+  <div class="sheet-backdrop" id="record-sheet-backdrop" hidden>
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="sheet-title">New Record</h2>
+        <button type="button" class="icon-btn" id="btn-close-sheet" aria-label="Close form">&times;</button>
+      </div>
+
+      <form id="record-form" autocomplete="off">
+        <input type="hidden" id="record-id" />
+
+        <div class="type-toggle" role="radiogroup" aria-label="Record type">
+          <button type="button" class="type-btn expense active" data-type="expense" id="type-btn-expense">Expense</button>
+          <button type="button" class="type-btn income" data-type="income" id="type-btn-income">Income</button>
+        </div>
+
+        <div class="amount-box">
+          <span class="amount-currency" id="sheet-currency-symbol">Rs.</span>
+          <input type="text" id="record-amount" inputmode="decimal" placeholder="0 or 120+45*2" aria-label="Amount or calculation" required />
+          <button type="button" class="calc-toggle-btn" id="btn-toggle-calc" title="Toggle keypad calculator" aria-expanded="false">Calc</button>
+        </div>
+        <div class="amount-eval-preview" id="amount-eval-preview" aria-live="polite"></div>
+
+        <!-- Inline Calculator Keypad -->
+        <div class="inline-keypad" id="inline-keypad" hidden>
+          <button type="button" data-key="C" class="key muted">C</button>
+          <button type="button" data-key="(" class="key muted">(</button>
+          <button type="button" data-key=")" class="key muted">)</button>
+          <button type="button" data-key="/" class="key op">&divide;</button>
+          <button type="button" data-key="7" class="key">7</button>
+          <button type="button" data-key="8" class="key">8</button>
+          <button type="button" data-key="9" class="key">9</button>
+          <button type="button" data-key="*" class="key op">&times;</button>
+          <button type="button" data-key="4" class="key">4</button>
+          <button type="button" data-key="5" class="key">5</button>
+          <button type="button" data-key="6" class="key">6</button>
+          <button type="button" data-key="-" class="key op">&minus;</button>
+          <button type="button" data-key="1" class="key">1</button>
+          <button type="button" data-key="2" class="key">2</button>
+          <button type="button" data-key="3" class="key">3</button>
+          <button type="button" data-key="+" class="key op">+</button>
+          <button type="button" data-key="0" class="key">0</button>
+          <button type="button" data-key="." class="key">.</button>
+          <button type="button" data-key="DEL" class="key muted">&#9003;</button>
+          <button type="button" data-key="=" class="key eq">=</button>
+        </div>
+
+        <label class="field-label" for="record-title">Title</label>
+        <input type="text" id="record-title" class="text-input" placeholder="e.g. Groceries, Monthly Salary, Rent" required maxlength="60" />
+
+        <div class="field-label">Category</div>
+        <div class="category-picker" id="category-picker"></div>
+
+        <div class="two-col">
+          <div>
+            <label class="field-label" for="record-date">Date</label>
+            <input type="date" id="record-date" class="text-input" required />
+          </div>
+          <div>
+            <label class="field-label" for="record-payment">Payment</label>
+            <select id="record-payment" class="text-input">
+              <option value="Cash">Cash</option>
+              <option value="Digital Wallet">Digital Wallet</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Card">Card</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="field-label" for="record-note">Note (optional)</label>
+        <input type="text" id="record-note" class="text-input" placeholder="Add a short detail or receipt ref" maxlength="120" />
+
+        <div class="sheet-actions">
+          <button type="button" class="danger-btn" id="btn-delete-record" hidden>Delete</button>
+          <button type="submit" class="primary-btn full" id="btn-save-record">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Standalone Quick Calculator Sheet -->
+  <div class="sheet-backdrop" id="calc-sheet-backdrop" hidden>
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="calc-sheet-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="calc-sheet-title">Quick Calculator</h2>
+        <button type="button" class="icon-btn" id="btn-close-calc" aria-label="Close calculator">&times;</button>
+      </div>
+      <div class="standalone-calc">
+        <div class="calc-display">
+          <div class="calc-expr" id="sc-expr">0</div>
+          <div class="calc-res tabular" id="sc-res">0</div>
+        </div>
+        <div class="inline-keypad" id="sc-keypad">
+          <button type="button" data-sc="C" class="key muted">C</button>
+          <button type="button" data-sc="(" class="key muted">(</button>
+          <button type="button" data-sc=")" class="key muted">)</button>
+          <button type="button" data-sc="/" class="key op">&divide;</button>
+          <button type="button" data-sc="7" class="key">7</button>
+          <button type="button" data-sc="8" class="key">8</button>
+          <button type="button" data-sc="9" class="key">9</button>
+          <button type="button" data-sc="*" class="key op">&times;</button>
+          <button type="button" data-sc="4" class="key">4</button>
+          <button type="button" data-sc="5" class="key">5</button>
+          <button type="button" data-sc="6" class="key">6</button>
+          <button type="button" data-sc="-" class="key op">&minus;</button>
+          <button type="button" data-sc="1" class="key">1</button>
+          <button type="button" data-sc="2" class="key">2</button>
+          <button type="button" data-sc="3" class="key">3</button>
+          <button type="button" data-sc="+" class="key op">+</button>
+          <button type="button" data-sc="0" class="key">0</button>
+          <button type="button" data-sc="." class="key">.</button>
+          <button type="button" data-sc="DEL" class="key muted">&#9003;</button>
+          <button type="button" data-sc="=" class="key eq">=</button>
+        </div>
+        <div class="sc-actions">
+          <button type="button" class="outline-btn full" id="btn-sc-use-expense">Log as Expense</button>
+          <button type="button" class="primary-btn full" id="btn-sc-use-income">Log as Income</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
